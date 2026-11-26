@@ -46,7 +46,7 @@ The default config path is `/etc/xui-exporter/config.json`; override it with
       "token": "replace-with-your-jwt-token"
     },
     {
-      "name": "bwg-us-2_api",
+      "name": "bwg-us-2",
       "type": "kiwivm",
       "kiwivm": {
         "veid": "1234567",

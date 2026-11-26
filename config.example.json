@@ -13,7 +13,7 @@
       "token": "replace-with-your-jwt-token"
     },
     {
-      "name": "bwg-us-2_api",
+      "name": "bwg-us-2",
       "type": "kiwivm",
       "kiwivm": {
         "veid": "1234567",
