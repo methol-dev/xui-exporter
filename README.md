@@ -2,12 +2,19 @@
 
 [![Build and Push Docker Image](https://github.com/methol/xui-exporter/actions/workflows/docker-build.yml/badge.svg)](https://github.com/methol/xui-exporter/actions/workflows/docker-build.yml)
 
-A cached Prometheus exporter for x-ui / 3x-ui subscriptions, flux-panel, and
-vnStat daily traffic collected over restricted SSH.
+A cached Prometheus exporter for x-ui / 3x-ui subscriptions, flux-panel,
+BandwagonHost KiwiVM traffic, and vnStat daily traffic collected over
+restricted SSH.
 
 ## Features
 
 - Existing `xui` and `flux` target formats remain compatible.
+- `kiwivm` reads BandwagonHost (bwghost) traffic from the read-only
+  `getServiceInfo` call. The API key can also reboot or reinstall the VPS,
+  so it belongs only in the local config file. The provider reports one
+  combined counter; `upload_bytes` stays 0 and `download_bytes` holds that
+  total. `monthly_data_multiplier` is applied to both the counter and the
+  quota.
 - `vnstat_ssh` uses one private key and mandatory OpenSSH `known_hosts`
   verification. Passwords, ssh-agent, keyboard-interactive authentication,
   arbitrary commands, and the system `ssh` binary are not supported.
@@ -37,6 +44,14 @@ The default config path is `/etc/xui-exporter/config.json`; override it with
       "type": "flux",
       "url": "https://example.com/api/v1/user/package",
       "token": "replace-with-your-jwt-token"
+    },
+    {
+      "name": "bwg-us-2_api",
+      "type": "kiwivm",
+      "kiwivm": {
+        "veid": "1234567",
+        "api_key": "replace-with-kiwivm-api-key"
+      }
     },
     {
       "name": "my-vnstat-server",

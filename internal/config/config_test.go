@@ -237,6 +237,53 @@ func TestLoadConfig_RefreshIntervalValidation(t *testing.T) {
 	}
 }
 
+func TestLoadConfig_Kiwivm(t *testing.T) {
+	cfg := Config{Targets: []Target{{
+		Name: "bwg-us-2_api",
+		Type: "kiwivm",
+		Kiwivm: &KiwivmConfig{
+			VEID:   "1968652",
+			APIKey: "private_example",
+		},
+	}}}
+	loaded, err := writeAndLoadConfig(t, cfg)
+	if err != nil {
+		t.Fatalf("LoadConfig() error = %v", err)
+	}
+	if loaded.Targets[0].Kiwivm.VEID != "1968652" || loaded.Targets[0].Kiwivm.APIKey != "private_example" {
+		t.Fatalf("kiwivm = %+v", loaded.Targets[0].Kiwivm)
+	}
+}
+
+func TestLoadConfig_KiwivmValidation(t *testing.T) {
+	base := func() Config {
+		return Config{Targets: []Target{{
+			Name:   "bwg-us-2_api",
+			Type:   "kiwivm",
+			Kiwivm: &KiwivmConfig{VEID: "1968652", APIKey: "private_example"},
+		}}}
+	}
+	tests := []struct {
+		name   string
+		mutate func(*Config)
+	}{
+		{name: "missing object", mutate: func(c *Config) { c.Targets[0].Kiwivm = nil }},
+		{name: "missing veid", mutate: func(c *Config) { c.Targets[0].Kiwivm.VEID = "" }},
+		{name: "non-decimal veid", mutate: func(c *Config) { c.Targets[0].Kiwivm.VEID = "12ab" }},
+		{name: "missing api key", mutate: func(c *Config) { c.Targets[0].Kiwivm.APIKey = "" }},
+		{name: "api key whitespace", mutate: func(c *Config) { c.Targets[0].Kiwivm.APIKey = "private key" }},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cfg := base()
+			tt.mutate(&cfg)
+			if _, err := writeAndLoadConfig(t, cfg); err == nil {
+				t.Fatal("LoadConfig() error = nil, want validation error")
+			}
+		})
+	}
+}
+
 func validVNStatConfig(t *testing.T) Config {
 	t.Helper()
 	tmpDir := t.TempDir()

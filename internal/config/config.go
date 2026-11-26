@@ -31,6 +31,15 @@ type Target struct {
 	Token string `json:"token,omitempty"`
 
 	VNStatSSH *VNStatSSHConfig `json:"vnstat_ssh,omitempty"`
+	Kiwivm    *KiwivmConfig    `json:"kiwivm,omitempty"`
+}
+
+// KiwivmConfig is the BandwagonHost / bwghost KiwiVM API credential.
+// The key can reboot or reinstall the VPS, so it stays in the local config
+// and the exporter only calls getServiceInfo.
+type KiwivmConfig struct {
+	VEID   string `json:"veid"`
+	APIKey string `json:"api_key"`
 }
 
 // VNStatSSHConfig 表示通过 SSH 查询远程 vnStat 的配置。
@@ -105,8 +114,12 @@ func LoadConfig(path string) (*Config, error) {
 			if err := validateVNStatSSH(i, target); err != nil {
 				return nil, err
 			}
+		case "kiwivm":
+			if err := validateKiwivm(i, target); err != nil {
+				return nil, err
+			}
 		default:
-			return nil, fmt.Errorf("target[%d]: type must be 'xui', 'flux', or 'vnstat_ssh', got %q", i, target.Type)
+			return nil, fmt.Errorf("target[%d]: type must be 'xui', 'flux', 'vnstat_ssh', or 'kiwivm', got %q", i, target.Type)
 		}
 	}
 
@@ -182,6 +195,30 @@ func validateVNStatSSH(index int, target *Target) error {
 		return fmt.Errorf("target[%d].vnstat_ssh: %w", index, err)
 	}
 
+	return nil
+}
+
+func validateKiwivm(index int, target *Target) error {
+	cfg := target.Kiwivm
+	if cfg == nil {
+		return fmt.Errorf("target[%d]: kiwivm object is required for kiwivm type", index)
+	}
+	if cfg.VEID == "" {
+		return fmt.Errorf("target[%d].kiwivm: veid is required", index)
+	}
+	for _, char := range cfg.VEID {
+		if char < '0' || char > '9' {
+			return fmt.Errorf("target[%d].kiwivm: veid must be decimal digits", index)
+		}
+	}
+	if cfg.APIKey == "" {
+		return fmt.Errorf("target[%d].kiwivm: api_key is required", index)
+	}
+	for _, char := range cfg.APIKey {
+		if char == ' ' || char == '\n' || char == '\r' || char == '\t' {
+			return fmt.Errorf("target[%d].kiwivm: api_key must not contain whitespace", index)
+		}
+	}
 	return nil
 }
 

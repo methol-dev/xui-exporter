@@ -160,6 +160,8 @@ func fetchAndProcess(
 		parsed, err = fetchFlux(ctx, target)
 	case "vnstat_ssh":
 		parsed, metadata.SourceUpdatedAt, err = fetchVNStatSSH(ctx, target, time.Now())
+	case "kiwivm":
+		parsed, err = fetchKiwivm(ctx, target)
 	default:
 		err = fmt.Errorf("unknown target type %q", target.Type)
 	}
@@ -264,6 +266,19 @@ func fetchXUI(ctx context.Context, target config.Target) (parse.ParsedSubscripti
 	// 使用配置文件中的 name 覆盖 SID
 	parsed.SID = target.Name
 	return parsed, nil
+}
+
+// fetchKiwivm fetches BandwagonHost traffic from the read-only KiwiVM API.
+func fetchKiwivm(ctx context.Context, target config.Target) (parse.ParsedSubscription, error) {
+	cfg := target.Kiwivm
+	if cfg == nil {
+		return parse.ParsedSubscription{}, fmt.Errorf("kiwivm configuration is missing")
+	}
+	body, err := fetch.GetKiwivmServiceInfo(ctx, cfg.VEID, cfg.APIKey)
+	if err != nil {
+		return parse.ParsedSubscription{}, err
+	}
+	return parse.ParseKiwivmServiceInfo(body, target.Name)
 }
 
 // fetchFlux fetches and parses flux-panel API response
