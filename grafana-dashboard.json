@@ -57,7 +57,7 @@
       },
       "id": 20,
       "panels": [],
-      "title": "出口 · akko-us-1 / bwg-us-2 / dmit-us-3",
+      "title": "出口 · akko-us-1 / bwg-us-2 / dmit-us-3 / akko-us-4",
       "type": "row"
     },
     {
@@ -133,7 +133,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "xui_subscription_used_ratio{sid=~\"akko-us-1|bwg-us-2|dmit-us-3\",sid=~\"$sid\"}",
+          "expr": "xui_subscription_used_ratio{sid=~\"akko-us-1|bwg-us-2|dmit-us-3|akko-us-4\",sid=~\"$sid\"}",
           "legendFormat": "{{sid}}",
           "refId": "A",
           "instant": true,
@@ -216,7 +216,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "xui_subscription_used_bytes{sid=~\"akko-us-1|bwg-us-2|dmit-us-3\",sid=~\"$sid\"} / (xui_subscription_quota_bytes{sid=~\"akko-us-1|bwg-us-2|dmit-us-3\",sid=~\"$sid\"} * clamp_max(clamp_min((time() - (xui_subscription_expire_timestamp_seconds{sid=~\"akko-us-1|bwg-us-2|dmit-us-3\",sid=~\"$sid\"} - 30 * 86400)) / (30 * 86400), 0.001), 1))",
+          "expr": "xui_subscription_used_bytes{sid=~\"akko-us-1|bwg-us-2|dmit-us-3|akko-us-4\",sid=~\"$sid\"} / (xui_subscription_quota_bytes{sid=~\"akko-us-1|bwg-us-2|dmit-us-3|akko-us-4\",sid=~\"$sid\"} * clamp_max(clamp_min((time() - (xui_subscription_expire_timestamp_seconds{sid=~\"akko-us-1|bwg-us-2|dmit-us-3|akko-us-4\",sid=~\"$sid\"} - 30 * 86400)) / (30 * 86400), 0.001), 1))",
           "legendFormat": "{{sid}}",
           "refId": "A",
           "instant": true,
@@ -231,7 +231,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "距下次流量重置。akko-us-1 每月 2 日，bwg-us-2 每月 3 日，dmit-us-3 每月 24 日。bwg-us-2 用的是商家面板的重置时间。",
+      "description": "距下次流量重置。akko-us-1 每月 2 日，bwg-us-2 每月 3 日，dmit-us-3 每月 24 日，akko-us-4 每月 14 日。bwg-us-2 用的是商家面板的重置时间。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -291,7 +291,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "xui_subscription_days_until_expire{sid=~\"akko-us-1|bwg-us-2|dmit-us-3\",sid=~\"$sid\"}",
+          "expr": "xui_subscription_days_until_expire{sid=~\"akko-us-1|bwg-us-2|dmit-us-3|akko-us-4\",sid=~\"$sid\"}",
           "legendFormat": "{{sid}}",
           "refId": "A",
           "instant": true,
@@ -387,7 +387,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "xui_subscription_used_ratio{sid!~\"akko-us-1|bwg-us-2|dmit-us-3\",sid=~\"$sid\"}",
+          "expr": "xui_subscription_used_ratio{sid!~\"akko-us-1|bwg-us-2|dmit-us-3|akko-us-4\",sid=~\"$sid\"}",
           "legendFormat": "{{sid}}",
           "refId": "A",
           "instant": true,
@@ -470,7 +470,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "xui_subscription_used_bytes{sid!~\"akko-us-1|bwg-us-2|dmit-us-3\",sid=~\"$sid\"} / (xui_subscription_quota_bytes{sid!~\"akko-us-1|bwg-us-2|dmit-us-3\",sid=~\"$sid\"} * clamp_max(clamp_min((time() - (xui_subscription_expire_timestamp_seconds{sid!~\"akko-us-1|bwg-us-2|dmit-us-3\",sid=~\"$sid\"} - 30 * 86400)) / (30 * 86400), 0.001), 1))",
+          "expr": "xui_subscription_used_bytes{sid!~\"akko-us-1|bwg-us-2|dmit-us-3|akko-us-4\",sid=~\"$sid\"} / (xui_subscription_quota_bytes{sid!~\"akko-us-1|bwg-us-2|dmit-us-3|akko-us-4\",sid=~\"$sid\"} * clamp_max(clamp_min((time() - (xui_subscription_expire_timestamp_seconds{sid!~\"akko-us-1|bwg-us-2|dmit-us-3|akko-us-4\",sid=~\"$sid\"} - 30 * 86400)) / (30 * 86400), 0.001), 1))",
           "legendFormat": "{{sid}}",
           "refId": "A",
           "instant": true,
@@ -545,7 +545,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "xui_subscription_days_until_expire{sid!~\"akko-us-1|bwg-us-2|dmit-us-3\",sid=~\"$sid\"}",
+          "expr": "xui_subscription_days_until_expire{sid!~\"akko-us-1|bwg-us-2|dmit-us-3|akko-us-4\",sid=~\"$sid\"}",
           "legendFormat": "{{sid}}",
           "refId": "A",
           "instant": true,
@@ -1083,7 +1083,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "固定看近 30 天，不受页面右上角的时间范围影响。akko-us-1、bwg-us-2、dmit-us-3 从今天才开始有数据。",
+      "description": "固定看近 30 天，不受页面右上角的时间范围影响。akko-us-1、bwg-us-2、dmit-us-3 自 2026-11-04 起采集，akko-us-4 自 2026-12-17 起采集。",
       "fieldConfig": {
         "defaults": {
           "color": {
