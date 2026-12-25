@@ -1,6 +1,7 @@
 package config
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -57,6 +58,7 @@ type VNStatSSHConfig struct {
 	ConnectTimeoutSeconds int    `json:"connect_timeout_seconds,omitempty"`
 	CommandTimeoutSeconds int    `json:"command_timeout_seconds,omitempty"`
 	MaxDataAgeSeconds     int    `json:"max_data_age_seconds,omitempty"`
+	ProvisionedAt         string `json:"provisioned_at,omitempty"`
 }
 
 // Config 表示完整的配置。
@@ -74,6 +76,11 @@ func LoadConfig(path string) (*Config, error) {
 
 	var cfg Config
 	if err := json.Unmarshal(data, &cfg); err != nil {
+		return nil, fmt.Errorf("failed to parse config JSON: %w", err)
+	}
+	strict := json.NewDecoder(bytes.NewReader(data))
+	strict.DisallowUnknownFields()
+	if err := strict.Decode(new(Config)); err != nil {
 		return nil, fmt.Errorf("failed to parse config JSON: %w", err)
 	}
 
@@ -186,6 +193,11 @@ func validateVNStatSSH(index int, target *Target) error {
 	}
 	if cfg.MaxDataAgeSeconds <= 0 {
 		return fmt.Errorf("target[%d].vnstat_ssh: max_data_age_seconds must be positive", index)
+	}
+	if cfg.ProvisionedAt != "" {
+		if _, err := time.Parse(time.DateOnly, cfg.ProvisionedAt); err != nil {
+			return fmt.Errorf("target[%d].vnstat_ssh: provisioned_at must be YYYY-MM-DD", index)
+		}
 	}
 
 	if err := validateReadableAbsoluteFile(cfg.PrivateKeyFile, "private_key_file"); err != nil {

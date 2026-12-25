@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -79,6 +80,33 @@ func TestLoadConfig_InvalidJSON(t *testing.T) {
 	_, err := LoadConfig(configPath)
 	if err == nil {
 		t.Fatal("Expected error for invalid JSON, got nil")
+	}
+}
+
+func TestLoadConfig_RejectsUnknownFields(t *testing.T) {
+	const valid = `{"refresh_interval_seconds":60,"targets":[{"name":"a","type":"xui","url":"https://example.com/sub/a"}]}`
+	for name, tt := range map[string]struct{ old, new, want string }{
+		"valid":            {"", "", ""},
+		"top-level typo":   {"refresh_interval_seconds", "refresh_interval_second", `"refresh_interval_second"`},
+		"target typo":      {`"url"`, `"ulr"`, `"ulr"`},
+		"trailing bracket": {`"}]}`, `"}]}}`, "after top-level value"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "config.json")
+			if err := os.WriteFile(path, []byte(strings.Replace(valid, tt.old, tt.new, 1)), 0600); err != nil {
+				t.Fatal(err)
+			}
+			_, err := LoadConfig(path)
+			if tt.want == "" {
+				if err != nil {
+					t.Fatalf("LoadConfig() error = %v", err)
+				}
+				return
+			}
+			if err == nil || !strings.Contains(err.Error(), tt.want) {
+				t.Fatalf("LoadConfig() error = %v, want it to contain %q", err, tt.want)
+			}
+		})
 	}
 }
 
@@ -198,6 +226,7 @@ func TestLoadConfig_VNStatSSHValidation(t *testing.T) {
 		{name: "negative connect timeout", mutate: func(c *VNStatSSHConfig) { c.ConnectTimeoutSeconds = -1 }},
 		{name: "negative command timeout", mutate: func(c *VNStatSSHConfig) { c.CommandTimeoutSeconds = -1 }},
 		{name: "negative max data age", mutate: func(c *VNStatSSHConfig) { c.MaxDataAgeSeconds = -1 }},
+		{name: "invalid provisioned date", mutate: func(c *VNStatSSHConfig) { c.ProvisionedAt = "2026/12/24" }},
 		{name: "missing private key", mutate: func(c *VNStatSSHConfig) { c.PrivateKeyFile = "" }},
 		{name: "relative private key", mutate: func(c *VNStatSSHConfig) { c.PrivateKeyFile = "key" }},
 		{name: "nonexistent private key", mutate: func(c *VNStatSSHConfig) { c.PrivateKeyFile = "/nonexistent/vnstat-key" }},

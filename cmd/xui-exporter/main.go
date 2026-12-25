@@ -307,6 +307,8 @@ func fetchVNStatSSH(
 	if err != nil {
 		return parse.ParsedSubscription{}, time.Time{}, fmt.Errorf("load vnStat timezone: %w", err)
 	}
+	// Empty means unknown and stays the zero time; LoadConfig checked the format.
+	provisionedAt, _ := time.ParseInLocation(time.DateOnly, cfg.ProvisionedAt, location)
 	command := buildVNStatCommand(cfg)
 	stdout, _, err := fetch.RunSSHCommand(ctx, fetch.SSHCommandConfig{
 		Host:           cfg.Host,
@@ -329,6 +331,7 @@ func fetchVNStatSSH(
 		BillingCycleDay: cfg.BillingCycleDay,
 		Location:        location,
 		MaxDataAge:      time.Duration(cfg.MaxDataAgeSeconds) * time.Second,
+		ProvisionedAt:   provisionedAt,
 	}, now)
 	if err != nil {
 		return parse.ParsedSubscription{}, time.Time{}, err

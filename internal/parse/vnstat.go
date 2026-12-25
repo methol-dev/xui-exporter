@@ -120,6 +120,9 @@ type VNStatParseConfig struct {
 	BillingCycleDay int
 	Location        *time.Location
 	MaxDataAge      time.Duration
+	// ProvisionedAt is optional: a server first used within the current cycle
+	// has no earlier traffic for its new vnStat database to miss.
+	ProvisionedAt time.Time
 }
 
 // ParseVNStat strictly parses vnStat 2.x daily JSON and aggregates the current
@@ -164,7 +167,8 @@ func ParseVNStat(data []byte, cfg VNStatParseConfig, now time.Time) (ParsedSubsc
 		return ParsedSubscription{}, time.Time{}, fmt.Errorf("vnStat data is stale: last updated %s (maximum age %s)", updatedAt.Format(time.RFC3339), cfg.MaxDataAge)
 	}
 	createdAt := time.Unix(iface.Created.Timestamp, 0)
-	if createdAt.After(cycleStart) {
+	firstCycle := !cfg.ProvisionedAt.Before(cycleStart) && !cfg.ProvisionedAt.After(now)
+	if createdAt.After(cycleStart) && !firstCycle {
 		return ParsedSubscription{}, time.Time{}, fmt.Errorf("vnStat database was created after billing cycle start %s; current cycle data is incomplete", cycleStart.Format(time.RFC3339))
 	}
 	if iface.Traffic.Day == nil {

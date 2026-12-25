@@ -5,9 +5,6 @@
 
 # Documentation
 *.md
-design.md
-requirements.md
-QUICKSTART.md
 
 # Build artifacts
 /xui-exporter
@@ -22,6 +19,5 @@ QUICKSTART.md
 docker-compose.yml
 
 # Configs (examples only, not needed in image)
-prometheus.yml
 /config.json
 /secrets/

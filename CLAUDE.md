@@ -18,7 +18,7 @@ cp config.example.json config.json
 ./xui-exporter -config ./config.json
 ```
 
-镜像由 CI 构建并推到 `ghcr.io/methol-dev/xui-exporter`，不在本机构建。现网跑在 CT131（端口 5161），见 homelab 仓库 `home/wh-lan.md`。
+镜像由 CI 构建并推到 `ghcr.io/methol-dev/xui-exporter`，不在本机构建。只出 amd64；先跑测试再构建。推 `main` 时如果只改了文档、看板、示例配置或 compose 文件，不会触发构建，需要时在 Actions 页面手动运行。现网跑在 CT131（端口 5161），见 homelab 仓库 `home/wh-lan.md`。
 
 ## 测试
 
@@ -60,4 +60,5 @@ go test -v ./internal/parse -run TestParseSubscription_Success
 - 刷新失败时 `up=0` 并保留上次的有效值；配额为 0 算失败；`vnstat_ssh` 同一计费周期内用量变小会被拒绝。
 - KiwiVM 的 API key 能重启、重装 VPS，只放本地 `config.json`，不要提交或打印。
 - module 路径是 `github.com/methol/xui-exporter`，仓库在 `methol-dev`，import 不要跟着改。
-- `design.md`、`requirements.md` 是初版设计（还在写已移除的 `XUI_EXPORTER_TARGETS`），已过时，以 README 和代码为准。
+- 看板 `grafana-dashboard.json` 的出口和自用分组由隐藏变量 `egress` 决定，加出口机器只改它的 `query`。看板不会自动发布，要手工同步到 CT131。
+- `requirements.md` 是初版需求（还在写已移除的 `XUI_EXPORTER_TARGETS`），已过时，以 README 和代码为准。

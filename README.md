@@ -1,6 +1,6 @@
 # xui-exporter
 
-[![Build and Push Docker Image](https://github.com/methol/xui-exporter/actions/workflows/docker-build.yml/badge.svg)](https://github.com/methol/xui-exporter/actions/workflows/docker-build.yml)
+[![Build and Push Docker Image](https://github.com/methol-dev/xui-exporter/actions/workflows/docker-build.yml/badge.svg)](https://github.com/methol-dev/xui-exporter/actions/workflows/docker-build.yml)
 
 A cached Prometheus exporter for x-ui / 3x-ui subscriptions, flux-panel,
 BandwagonHost KiwiVM traffic, and vnStat daily traffic collected over
@@ -28,7 +28,8 @@ restricted SSH.
 
 Copy [`config.example.json`](config.example.json) to `config.json` and edit it.
 The default config path is `/etc/xui-exporter/config.json`; override it with
-`-config`.
+`-config`. Unknown field names are rejected at startup, so a typo is reported
+with the name of the misspelled field.
 
 ```json
 {
@@ -84,6 +85,14 @@ Before production, manually confirm both `billing_cycle_day` and
 command timeout `15s`, and maximum data age `900s`. The lookback must be between
 35 and 400 days. Both key paths must be absolute, readable files. The interface
 is restricted to `[A-Za-z0-9_.:+-]`, and the timezone must be a valid IANA name.
+
+A server put into service in the middle of a billing cycle is rejected until
+the next cycle, because its vnStat database is newer than the cycle start. If
+the server really has no earlier traffic, add the optional
+`"provisioned_at": "YYYY-MM-DD"` (the day it went into service) to its
+`vnstat_ssh` block. It only applies to the cycle containing that date and
+can stay in the config afterwards. Do not set it for a server whose vnStat
+database was merely rebuilt; that would hide missing traffic.
 
 ## Remote vnStat setup
 
@@ -146,6 +155,10 @@ sudo chmod 600 /home/vnstat-exporter/.ssh/authorized_keys
 Create `known_hosts` and verify the host-key fingerprint through a trusted
 channel or a first manual SSH login. `ssh-keyscan` output alone is not proof of
 server identity.
+
+Keep every host key type that `ssh-keyscan` returns (RSA, ECDSA and ED25519).
+With only one of them, the exporter may negotiate another type and fail with
+`knownhosts: key mismatch` even though the server has not changed.
 
 ```bash
 ssh-keyscan -H -p 22 203.0.113.10 > ./secrets/known_hosts
@@ -236,6 +249,7 @@ Tests use an in-process SSH server and do not connect to a public host.
 - vnStat measures traffic inside the guest, which may differ from provider
   billing because of accounting layer, timezone, or provider-specific rules.
 - A rebuilt vnStat database makes the current cycle incomplete; the exporter
-  fails closed instead of publishing a lower value.
+  fails closed instead of publishing a lower value unless
+  `provisioned_at` falls within the cycle.
 - Current freshness detects a database that has stopped updating, but not a
   historical gap after `vnstatd` later recovers.

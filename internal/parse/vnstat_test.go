@@ -314,3 +314,28 @@ func assertErrorContains(t *testing.T, err error, want string) {
 		t.Fatalf("error = %q, want substring %q", err, want)
 	}
 }
+
+func TestParseVNStatFirstCycleOfNewServer(t *testing.T) {
+	cycleStart := time.Date(2026, time.July, 17, 0, 0, 0, 0, time.UTC)
+	document := loadVNStatDocument(t)
+	document.Interfaces[1].Created.Timestamp = cycleStart.Add(36 * time.Hour).Unix()
+	data := marshalVNStatDocument(t, document)
+	for name, tt := range map[string]struct {
+		provisionedAt time.Time
+		wantErr       bool
+	}{
+		"unknown":              {time.Time{}, true},
+		"before current cycle": {cycleStart.AddDate(0, 0, -1), true},
+		"on cycle start day":   {cycleStart, false},
+		"within current cycle": {cycleStart.AddDate(0, 0, 1), false},
+		"in the future":        {validVNStatNow().AddDate(1, 0, 0), true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			cfg := validVNStatParseConfig()
+			cfg.ProvisionedAt = tt.provisionedAt
+			if _, _, err := ParseVNStat(data, cfg, validVNStatNow()); (err != nil) != tt.wantErr {
+				t.Fatalf("ParseVNStat() error = %v, wantErr %v", err, tt.wantErr)
+			}
+		})
+	}
+}

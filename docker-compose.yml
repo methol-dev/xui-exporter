@@ -5,9 +5,6 @@ services:
     restart: unless-stopped
     ports:
       - "9100:9100"
-    command:
-      - -config
-      - /etc/xui-exporter/config.json
     volumes:
       - ./config.json:/etc/xui-exporter/config.json:ro
       - ./secrets/vnstat_ed25519:/run/secrets/vnstat_ed25519:ro

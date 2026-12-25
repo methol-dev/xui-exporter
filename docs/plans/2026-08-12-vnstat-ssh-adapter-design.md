@@ -1,6 +1,6 @@
 # xui-exporter：基于 SSH + vnStat 的流量采集适配器设计与实施方案
 
-**状态**：已进入开发
+**状态**：已上线
 **目标仓库**：`methol-dev/xui-exporter`
 **新增数据源类型**：`vnstat_ssh`
 **日期**：2026-08-12
@@ -579,9 +579,6 @@ services:
     restart: unless-stopped
     ports:
       - "9100:9100"
-    command:
-      - -config
-      - /etc/xui-exporter/config.json
     volumes:
       - ./config.json:/etc/xui-exporter/config.json:ro
       - ./secrets/vnstat_ed25519:/run/secrets/vnstat_ed25519:ro
