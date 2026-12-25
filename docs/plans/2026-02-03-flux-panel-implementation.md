@@ -43,7 +43,7 @@ func TestLoadConfig_FromFile(t *testing.T) {
     {
       "name": "flux-metholx",
       "type": "flux",
-      "url": "https://ix.321cmo.com/api/v1/user/package",
+      "url": "https://flux.example.com/api/v1/user/package",
       "token": "test-token-123"
     }
   ]

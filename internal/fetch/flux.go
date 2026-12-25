@@ -17,7 +17,7 @@ func GetFluxAPI(ctx context.Context, url string, token string) ([]byte, error) {
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, nil)
 	if err != nil {
-		return nil, fmt.Errorf("failed to create request: %w", err)
+		return nil, fmt.Errorf("failed to create request: %w", withoutURL(err))
 	}
 
 	req.Header.Set("Authorization", token)
@@ -25,7 +25,7 @@ func GetFluxAPI(ctx context.Context, url string, token string) ([]byte, error) {
 
 	resp, err := client.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("HTTP request failed: %w", err)
+		return nil, fmt.Errorf("HTTP request failed: %w", withoutURL(err))
 	}
 	defer resp.Body.Close()
 

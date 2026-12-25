@@ -21,7 +21,7 @@ func TestLoadConfig_FromFile(t *testing.T) {
     {
       "name": "flux-metholx",
       "type": "flux",
-      "url": "https://ix.321cmo.com/api/v1/user/package",
+      "url": "https://flux.example.com/api/v1/user/package",
       "token": "test-token-123"
     }
   ]
@@ -242,7 +242,7 @@ func TestLoadConfig_Kiwivm(t *testing.T) {
 		Name: "bwg-us-2_api",
 		Type: "kiwivm",
 		Kiwivm: &KiwivmConfig{
-			VEID:   "1968652",
+			VEID:   "1234567",
 			APIKey: "private_example",
 		},
 	}}}
@@ -250,7 +250,7 @@ func TestLoadConfig_Kiwivm(t *testing.T) {
 	if err != nil {
 		t.Fatalf("LoadConfig() error = %v", err)
 	}
-	if loaded.Targets[0].Kiwivm.VEID != "1968652" || loaded.Targets[0].Kiwivm.APIKey != "private_example" {
+	if loaded.Targets[0].Kiwivm.VEID != "1234567" || loaded.Targets[0].Kiwivm.APIKey != "private_example" {
 		t.Fatalf("kiwivm = %+v", loaded.Targets[0].Kiwivm)
 	}
 }
@@ -260,7 +260,7 @@ func TestLoadConfig_KiwivmValidation(t *testing.T) {
 		return Config{Targets: []Target{{
 			Name:   "bwg-us-2_api",
 			Type:   "kiwivm",
-			Kiwivm: &KiwivmConfig{VEID: "1968652", APIKey: "private_example"},
+			Kiwivm: &KiwivmConfig{VEID: "1234567", APIKey: "private_example"},
 		}}}
 	}
 	tests := []struct {

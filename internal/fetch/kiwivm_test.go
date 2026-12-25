@@ -11,7 +11,7 @@ import (
 
 func TestGetKiwivmServiceInfo_SendsVEIDAndKey(t *testing.T) {
 	const (
-		veid   = "1968652"
+		veid   = "1234567"
 		apiKey = "private_test_key"
 	)
 

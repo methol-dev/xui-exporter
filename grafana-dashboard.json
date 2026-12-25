@@ -148,7 +148,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "100% 是把配额均匀摊到重置/到期前 30 天、截止到现在该用掉的量。超过 100% 就是用得比均匀快。",
+      "description": "按本周期到现在的平均速度，到重置日会用掉配额的百分之几。超过 100% 就是会超。重置后第一天偏低，属正常。luomk 按 30 天一期算，其余按月。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -216,7 +216,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "xui_subscription_used_bytes{sid=~\"akko-us-1|bwg-us-2|dmit-us-3|akko-us-4\",sid=~\"$sid\"} / (xui_subscription_quota_bytes{sid=~\"akko-us-1|bwg-us-2|dmit-us-3|akko-us-4\",sid=~\"$sid\"} * clamp_max(clamp_min((time() - (xui_subscription_expire_timestamp_seconds{sid=~\"akko-us-1|bwg-us-2|dmit-us-3|akko-us-4\",sid=~\"$sid\"} - 30 * 86400)) / (30 * 86400), 0.001), 1))",
+          "expr": "xui_subscription_used_ratio{sid=~\"akko-us-1|bwg-us-2|dmit-us-3|akko-us-4\",sid=~\"$sid\"} / clamp(1 - (xui_subscription_expire_timestamp_seconds{sid=~\"akko-us-1|bwg-us-2|dmit-us-3|akko-us-4\",sid=~\"$sid\"} - time()) / 86400 / days_in_month(xui_subscription_expire_timestamp_seconds{sid=~\"akko-us-1|bwg-us-2|dmit-us-3|akko-us-4\",sid=~\"$sid\"} + 28800 - 86400 * day_of_month(xui_subscription_expire_timestamp_seconds{sid=~\"akko-us-1|bwg-us-2|dmit-us-3|akko-us-4\",sid=~\"$sid\"} + 28800)), 0.03, 1)",
           "legendFormat": "{{sid}}",
           "refId": "A",
           "instant": true,
@@ -291,7 +291,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "xui_subscription_days_until_expire{sid=~\"akko-us-1|bwg-us-2|dmit-us-3|akko-us-4\",sid=~\"$sid\"}",
+          "expr": "(xui_subscription_expire_timestamp_seconds{sid=~\"akko-us-1|bwg-us-2|dmit-us-3|akko-us-4\",sid=~\"$sid\"} - time()) / 86400",
           "legendFormat": "{{sid}}",
           "refId": "A",
           "instant": true,
@@ -402,7 +402,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "100% 是把配额均匀摊到重置/到期前 30 天、截止到现在该用掉的量。超过 100% 就是用得比均匀快。",
+      "description": "按本周期到现在的平均速度，到重置日会用掉配额的百分之几。超过 100% 就是会超。重置后第一天偏低，属正常。luomk 按 30 天一期算，其余按月。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -470,7 +470,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "xui_subscription_used_bytes{sid!~\"akko-us-1|bwg-us-2|dmit-us-3|akko-us-4\",sid=~\"$sid\"} / (xui_subscription_quota_bytes{sid!~\"akko-us-1|bwg-us-2|dmit-us-3|akko-us-4\",sid=~\"$sid\"} * clamp_max(clamp_min((time() - (xui_subscription_expire_timestamp_seconds{sid!~\"akko-us-1|bwg-us-2|dmit-us-3|akko-us-4\",sid=~\"$sid\"} - 30 * 86400)) / (30 * 86400), 0.001), 1))",
+          "expr": "xui_subscription_used_ratio{sid!~\"akko-us-1|bwg-us-2|dmit-us-3|akko-us-4\",sid=~\"$sid\"} / clamp(1 - (xui_subscription_expire_timestamp_seconds{sid!~\"akko-us-1|bwg-us-2|dmit-us-3|akko-us-4\",sid=~\"$sid\"} - time()) / 86400 / (days_in_month(xui_subscription_expire_timestamp_seconds{sid!~\"akko-us-1|bwg-us-2|dmit-us-3|akko-us-4\",sid=~\"$sid\",sid!=\"luomk\"} + 28800 - 86400 * day_of_month(xui_subscription_expire_timestamp_seconds{sid!~\"akko-us-1|bwg-us-2|dmit-us-3|akko-us-4\",sid=~\"$sid\",sid!=\"luomk\"} + 28800)) or 30 + 0 * xui_subscription_expire_timestamp_seconds{sid=\"luomk\",sid=~\"$sid\"}), 0.03, 1)",
           "legendFormat": "{{sid}}",
           "refId": "A",
           "instant": true,
@@ -545,7 +545,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "xui_subscription_days_until_expire{sid!~\"akko-us-1|bwg-us-2|dmit-us-3|akko-us-4\",sid=~\"$sid\"}",
+          "expr": "(xui_subscription_expire_timestamp_seconds{sid!~\"akko-us-1|bwg-us-2|dmit-us-3|akko-us-4\",sid=~\"$sid\"} - time()) / 86400",
           "legendFormat": "{{sid}}",
           "refId": "A",
           "instant": true,
@@ -944,7 +944,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "xui_subscription_days_until_expire{sid=~\"$sid\"}",
+          "expr": "(xui_subscription_expire_timestamp_seconds{sid=~\"$sid\"} - time()) / 86400",
           "refId": "F",
           "instant": true,
           "range": false,
@@ -980,7 +980,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "xui_subscription_used_bytes{sid=~\"$sid\"} / (xui_subscription_quota_bytes{sid=~\"$sid\"} * clamp_max(clamp_min((time() - (xui_subscription_expire_timestamp_seconds{sid=~\"$sid\"} - 30 * 86400)) / (30 * 86400), 0.001), 1))",
+          "expr": "xui_subscription_used_ratio{sid=~\"$sid\"} / clamp(1 - (xui_subscription_expire_timestamp_seconds{sid=~\"$sid\"} - time()) / 86400 / (days_in_month(xui_subscription_expire_timestamp_seconds{sid=~\"$sid\",sid!=\"luomk\"} + 28800 - 86400 * day_of_month(xui_subscription_expire_timestamp_seconds{sid=~\"$sid\",sid!=\"luomk\"} + 28800)) or 30 + 0 * xui_subscription_expire_timestamp_seconds{sid=\"luomk\",sid=~\"$sid\"}), 0.03, 1)",
           "refId": "I",
           "instant": true,
           "range": false,
@@ -1191,7 +1191,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "固定看近 30 天。计费日用量清零时的下跌被截成 0。",
+      "description": "固定看近 30 天。每根柱子是当天 0 点到 24 点新增的用量，最右边是今天到现在。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1203,7 +1203,7 @@
             "axisColorMode": "text",
             "axisLabel": "",
             "axisPlacement": "auto",
-            "barAlignment": 0,
+            "barAlignment": 1,
             "barWidthFactor": 0.6,
             "drawStyle": "bars",
             "fillOpacity": 40,
@@ -1266,7 +1266,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "clamp_min(delta(xui_subscription_used_bytes{sid=~\"$sid\"}[1d]), 0)",
+          "expr": "increase(xui_subscription_used_bytes{sid=~\"$sid\"}[1d] offset -1d)",
           "legendFormat": "{{sid}}",
           "refId": "A",
           "interval": "1d"
@@ -1281,7 +1281,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "均匀线把配额摊在重置/到期前的 30 天里。实际线在均匀线上面，就是已经超过截止到现在的平均用量。",
+      "description": "均匀线把配额平摊到整个计费周期。实际线在均匀线上面，就是已经超过截止到现在的平均用量。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1389,7 +1389,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "xui_subscription_quota_bytes{sid=~\"$sid\"} * clamp_max(clamp_min((time() - (xui_subscription_expire_timestamp_seconds{sid=~\"$sid\"} - 30 * 86400)) / (30 * 86400), 0), 1)",
+          "expr": "xui_subscription_quota_bytes{sid=~\"$sid\"} * clamp(1 - (xui_subscription_expire_timestamp_seconds{sid=~\"$sid\"} - time()) / 86400 / (days_in_month(xui_subscription_expire_timestamp_seconds{sid=~\"$sid\",sid!=\"luomk\"} + 28800 - 86400 * day_of_month(xui_subscription_expire_timestamp_seconds{sid=~\"$sid\",sid!=\"luomk\"} + 28800)) or 30 + 0 * xui_subscription_expire_timestamp_seconds{sid=\"luomk\",sid=~\"$sid\"}), 0, 1)",
           "legendFormat": "{{sid}} 均匀",
           "refId": "B"
         }

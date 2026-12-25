@@ -23,7 +23,7 @@
     {
       "name": "flux-metholx",
       "type": "flux",
-      "url": "https://ix.321cmo.com/api/v1/user/package",
+      "url": "https://flux.example.com/api/v1/user/package",
       "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIbWFjU0hBMjU2In0..."
     }
   ]

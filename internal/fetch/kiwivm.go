@@ -21,14 +21,14 @@ func GetKiwivmServiceInfo(ctx context.Context, veid, apiKey string) ([]byte, err
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, kiwivmServiceInfoURL+"?"+query.Encode(), nil)
 	if err != nil {
-		return nil, fmt.Errorf("kiwivm: create request: %w", err)
+		return nil, fmt.Errorf("kiwivm: create request: %w", withoutURL(err))
 	}
 	req.Header.Set("Accept", "application/json")
 
 	client := &http.Client{Timeout: DefaultTimeout}
 	resp, err := client.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("kiwivm: request failed: %w", err)
+		return nil, fmt.Errorf("kiwivm: request failed: %w", withoutURL(err))
 	}
 	defer resp.Body.Close()
 
